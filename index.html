@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From 0s & 1s to Vibe Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent1: #00ffc8;
+    --accent2: #ff6b35;
+    --accent3: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'Space Mono', monospace;
+    --serif: 'Fraunces', Georgia, serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .hero {
+    text-align: center;
+    padding: 60px 0 50px;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.25s;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent1);
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 500px;
+    margin: 0 auto 40px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.4s;
+  }
+
+  /* Nav pills */
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.5s;
+  }
+
+  .nav-btn {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    border-color: var(--accent1);
+    color: var(--accent1);
+    background: rgba(0,255,200,0.05);
+  }
+
+  /* Sections */
+  .section {
+    display: none;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .section.active { display: block; }
+
+  /* Chapter header */
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-num {
+    font-size: 48px;
+    font-family: var(--serif);
+    font-weight: 600;
+    color: var(--accent1);
+    opacity: 0.25;
+    line-height: 1;
+    min-width: 60px;
+  }
+
+  .chapter-title { font-family: var(--serif); font-size: 1.9rem; font-weight: 300; color: #fff; margin-bottom: 8px; }
+  .chapter-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* Cards */
+  .cards { display: grid; gap: 16px; margin-bottom: 28px; }
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+
+  @media(max-width: 600px) { .cards-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 4px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,255,200,0.3); }
+  .card-icon { font-size: 24px; margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .card-body { font-size: 13px; color: var(--muted); line-height: 1.75; }
+  .card-body strong { color: var(--text); }
+
+  /* Bit visualizer */
+  .bit-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .bit-demo-title { font-size: 11px; color: var(--accent1); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px; }
+  .bit-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .bit-label { font-size: 12px; color: var(--muted); min-width: 80px; }
+  .bits { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bit {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .bit.on { background: rgba(0,255,200,0.15); border-color: var(--accent1); color: var(--accent1); }
+  .bit.off { color: var(--muted); }
+  .bit-result { font-size: 13px; color: var(--text); margin-left: 8px; }
+  .bit-result span { color: var(--accent1); font-weight: 700; }
+
+  /* Layers diagram */
+  .layers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px; }
+  .layer {
+    padding: 16px 22px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .layer-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .layer-desc { font-size: 12px; opacity: 0.7; }
+  .layer-tag { font-size: 10px; padding: 3px 8px; border-radius: 2px; letter-spacing: 1px; }
+
+  .layer-0 { background: rgba(0,255,200,0.08); border: 1px solid rgba(0,255,200,0.2); }
+  .layer-0 .layer-name { color: var(--accent1); }
+  .layer-0 .layer-tag { background: rgba(0,255,200,0.15); color: var(--accent1); }
+
+  .layer-1 { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.2); }
+  .layer-1 .layer-name { color: var(--accent3); }
+  .layer-1 .layer-tag { background: rgba(167,139,250,0.15); color: var(--accent3); }
+
+  .layer-2 { background: rgba(255,107,53,0.08); border: 1px solid rgba(255,107,53,0.2); }
+  .layer-2 .layer-name { color: var(--accent2); }
+  .layer-2 .layer-tag { background: rgba(255,107,53,0.15); color: var(--accent2); }
+
+  .layer-3 { background: rgba(148,163,184,0.08); border: 1px solid rgba(148,163,184,0.2); }
+  .layer-3 .layer-name { color: #94a3b8; }
+  .layer-3 .layer-tag { background: rgba(148,163,184,0.15); color: #94a3b8; }
+
+  .layer-detail {
+    display: none;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .layer.open .layer-detail { display: block; }
+
+  /* Language table */
+  .lang-grid { display: grid; gap: 12px; margin-bottom: 28px; }
+  .lang-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .lang-card:hover { border-color: rgba(255,255,255,0.15); }
+  .lang-name { font-size: 15px; font-weight: 700; color: #fff; }
+  .lang-use { font-size: 12px; color: var(--muted); }
+  .lang-when { font-size: 12px; color: var(--text); line-height: 1.6; }
+  .lang-badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; white-space: nowrap; font-weight: 700; letter-spacing: 0.5px; }
+  .badge-web { background: rgba(0,255,200,0.12); color: var(--accent1); }
+  .badge-data { background: rgba(167,139,250,0.12); color: var(--accent3); }
+  .badge-mobile { background: rgba(255,107,53,0.12); color: var(--accent2); }
+  .badge-all { background: rgba(250,204,21,0.12); color: #fbbf24; }
+
+  @media(max-width:600px) {
+    .lang-card { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* AI section */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 130px;
+    text-align: center;
+  }
+  .flow-step-icon { font-size: 22px; margin-bottom: 8px; }
+  .flow-step-label { font-size: 11px; color: var(--accent1); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .flow-step-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .flow-arrow { color: var(--accent1); font-size: 18px; padding: 0 4px; opacity: 0.5; }
+
+  /* Vibe tips */
+  .tip-list { display: grid; gap: 14px; margin-bottom: 28px; }
+  .tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent1);
+    padding: 18px 22px;
+    border-radius: 0 4px 4px 0;
+  }
+  .tip.warn { border-left-color: var(--accent2); }
+  .tip.purple { border-left-color: var(--accent3); }
+  .tip-title { font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .tip-body { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .tip-body code { background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; color: var(--accent1); font-size: 12px; }
+
+  /* Prompt examples */
+  .prompt-ex {
+    background: rgba(0,255,200,0.04);
+    border: 1px solid rgba(0,255,200,0.15);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .prompt-label { font-size: 10px; color: var(--accent1); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+  .prompt-text { font-size: 13px; color: var(--text); line-height: 1.7; font-family: var(--serif); font-style: italic; }
+
+  /* Progress bar at top */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--accent1);
+    z-index: 100;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--accent1);
+  }
+
+  /* Callout */
+  .callout {
+    background: rgba(167,139,250,0.07);
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .callout strong { color: var(--accent3); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .next-btn {
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .next-btn:hover { background: rgba(0,255,200,0.08); }
+  .section-counter { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-label">A Field Guide</div>
+    <h1>From <em>0s & 1s</em><br>to Vibe Coding</h1>
+    <p class="hero-sub">Everything you need to understand how computers think, what programming languages actually are, and how to build real things with AI — even as a beginner.</p>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection(0)">01 — Bits</button>
+    <button class="nav-btn" onclick="showSection(1)">02 — Layers</button>
+    <button class="nav-btn" onclick="showSection(2)">03 — Languages</button>
+    <button class="nav-btn" onclick="showSection(3)">04 — AI & Code</button>
+    <button class="nav-btn" onclick="showSection(4)">05 — Vibe Coding</button>
+  </nav>
+
+  <!-- SECTION 1: Bits -->
+  <div class="section active" id="s0">
+    <div class="chapter-header">
+      <div class="chapter-num">01</div>
+      <div>
+        <div class="chapter-title">The Language of Machines</div>
+        <div class="chapter-desc">Everything your computer does — every photo, word, sound, game — is ultimately just 0s and 1s. Here's why, and how that scales into complexity.</div>
+      </div>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Why 0 and 1?</div>
+        <div class="card-body">Computers are made of billions of tiny switches called <strong>transistors</strong>. A switch is either <strong>off (0)</strong> or <strong>on (1)</strong>. That's it. Everything else is just clever combinations of those two states.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <div class="card-title">What is a "bit"?</div>
+        <div class="card-body">One 0 or 1 is called a <strong>bit</strong>. 8 bits = 1 <strong>byte</strong>. A single byte can represent 256 different values — enough for a letter, a number, or a color channel.</div>
+      </div>
+    </div>
+
+    <div class="bit-demo">
+      <div class="bit-demo-title">⚡ Interactive — Click the bits to flip them</div>
+      <div class="bit-row">
+        <div class="bit-label">Binary:</div>
+        <div class="bits" id="bitRow"></div>
+        <div class="bit-result">= <span id="bitVal">0</span> (decimal) = "<span id="bitChar">NUL</span>" (ASCII)</div>
+      </div>
+      <div style="font-size:12px; color: var(--muted); margin-top: 8px;">Each position doubles in value: 128, 64, 32, 16, 8, 4, 2, 1. Your 8 bits can make any number from 0–255.</div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">How does text become bits?</div>
+        <div class="card-body">The letter <strong>A</strong> = 01000001 in binary = 65 in decimal. Every character on your keyboard has a number assigned (called <strong>ASCII</strong> or <strong>Unicode</strong>). When you type, the computer stores that number in bits. When it displays it back, it reverses the lookup.</div>
+      </div>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-icon">🖼️</div>
+        <div class="card-title">Images</div>
+        <div class="card-body">Each pixel = 3 bytes (Red, Green, Blue — each 0–255). A 1080p image has ~2 million pixels. That's ~6 million bytes of raw data, just for colors.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎵</div>
+        <div class="card-title">Sound</div>
+        <div class="card-body">Sound = air pressure waves. Computers sample those waves thousands of times per second and store each sample as a number. Music is just a very long list of numbers.</div>
+      </div>
+    </div>
+
+    <div class="section-footer">
+      <div class="section-counter">Chapter 1 of 5</div>
+      <button class="next-btn" onclick="showSection(1)">Next: How it layers up →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Layers -->
+  <div class="section" id="s1">
+    <div class="chapter-header">
+      <div class="chapter-num">02</div>
+      <div>
+        <div class="chapter-title">From Silicon to Software</div>
+        <div class="chapter-desc">Computers are built in layers. Each layer translates the one below it into something more human-readable. Click each layer to expand it.</div>
+      </div>
+    </div>
+
+    <div class="layers">
+      <div class="layer layer-0" onclick="toggleLayer(this)">
+        <div>
+          <div class="layer-name">Hardware</div>
+          <div class="layer-desc">CPU, RAM, storage — physical chips</div>
+        </div>
+        <div class="layer-tag">The Metal</div>
+        <div class="layer-detail">The CPU (processor) can only do a few basic things: add numbers, compare values, move data around in memory. That's literally all it does — but it does it billions of times per second. RAM is your "working memory" — fast but temporary. Storage (SSD/disk) is slower but permanent.</div>
+      </div>
+
+      <div class="layer layer-1" onclick="toggleLayer(this)">
+        <div>
+          <div class="layer-name">Machine Code</div>
+          <div class="layer-desc">Raw binary instructions the CPU executes</div>
+        </div>
+        <div class="layer-tag">0s & 1s</div>
+        <div class="layer-detail">Every program you run — Chrome, Spotify, a game — is ultimately a sequence of machine code instructions. Like: 10110000 01100001 ("move the value 97 into register AL"). No human writes this directly anymore. It's the output of compilers.</div>
+      </div>
+
+      <div class="layer layer-2" onclick="toggleLayer(this)">
+        <div>
+          <div class="layer-name">Operating System</div>
+          <div class="layer-desc">Windows / macOS / Linux — the manager</div>
+        </div>
+        <div class="layer-tag">The Boss</div>
+        <div class="layer-detail">The OS sits between your apps and the hardware. It manages memory (who gets how much), the file system (where things are stored), processes (running multiple apps at once), and security. When your code wants to read a file, it asks the OS — the OS talks to the hardware.</div>
+      </div>
+
+      <div class="layer layer-3" onclick="toggleLayer(this)">
+        <div>
+          <div class="layer-name">Programming Languages</div>
+          <div class="layer-desc">Python, JavaScript, etc. — human-readable code</div>
+        </div>
+        <div class="layer-tag">What You Write</div>
+        <div class="layer-detail">Languages like Python let you write <code style="background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:2px;font-size:11px">print("hello")</code> instead of machine code. A program called a <strong>compiler</strong> or <strong>interpreter</strong> translates your human-readable code down through these layers to machine code. You write logic; the computer handles the translation.</div>
+      </div>
+
+      <div class="layer" style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2)" onclick="toggleLayer(this)">
+        <div>
+          <div class="layer-name" style="color:#fbbf24">Your App / AI</div>
+          <div class="layer-desc">What users actually see and use</div>
+        </div>
+        <div class="layer-tag" style="background:rgba(251,191,36,0.12);color:#fbbf24">You Are Here</div>
+        <div class="layer-detail">This is where you operate when vibe coding. You write instructions in natural language or high-level code, an AI (like Claude) generates the code, and all the layers below handle the rest. You don't need to understand every layer to work at this level — but knowing they exist helps you debug and understand limits.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The key insight:</strong> You don't need to understand machine code to program. Just like you don't need to understand how an engine works to drive a car. But knowing it exists — and that your code eventually becomes those raw instructions — helps you think about performance, errors, and what computers can and can't do.
+    </div>
+
+    <div class="section-footer">
+      <div class="section-counter">Chapter 2 of 5</div>
+      <button class="next-btn" onclick="showSection(2)">Next: Choosing a language →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Languages -->
+  <div class="section" id="s2">
+    <div class="chapter-header">
+      <div class="chapter-num">03</div>
+      <div>
+        <div class="chapter-title">Programming Languages</div>
+        <div class="chapter-desc">There are hundreds of languages. Here's a practical map of the ones that matter most — and when you'd actually use them.</div>
+      </div>
+    </div>
+
+    <div class="lang-grid">
+      <div class="lang-card">
+        <div>
+          <div class="lang-name">Python</div>
+          <div class="lang-use">The versatile generalist</div>
+        </div>
+        <div class="lang-when">Best for: AI/ML, data analysis, automation scripts, backend APIs. Reads almost like English. The most popular language for AI projects — if you're asking an AI to help you code, Python is usually the safest default.</div>
+        <div class="lang-badge badge-all">Best to start</div>
+      </div>
+
+      <div class="lang-card">
+        <div>
+          <div class="lang-name">JavaScript</div>
+          <div class="lang-use">The web's native language</div>
+        </div>
+        <div class="lang-when">The only language that runs natively in browsers. If you want interactive websites, web apps, or full-stack products (with Node.js on the backend), JS is unavoidable. React, which powers most modern UIs, is JavaScript.</div>
+        <div class="lang-badge badge-web">Web</div>
+      </div>
+
+      <div class="lang-card">
+        <div>
+          <div class="lang-name">SQL</div>
+          <div class="lang-use">Talking to databases</div>
+        </div>
+        <div class="lang-when">Not quite a "programming" language — it's a query language. Used to fetch, filter, and manipulate data in databases. Almost every app with data uses SQL under the hood. You used it on Dune for on-chain analytics.</div>
+        <div class="lang-badge badge-data">Data</div>
+      </div>
+
+      <div class="lang-card">
+        <div>
+          <div class="lang-name">TypeScript</div>
+          <div class="lang-use">JavaScript with guardrails</div>
+        </div>
+        <div class="lang-when">JavaScript + type checking. Catches bugs before they happen. Used in almost all serious frontend and backend web projects. If an AI generates web app code, it'll likely be TypeScript.</div>
+        <div class="lang-badge badge-web">Web</div>
+      </div>
+
+      <div class="lang-card">
+        <div>
+          <div class="lang-name">Swift / Kotlin</div>
+          <div class="lang-use">Native mobile apps</div>
+        </div>
+        <div class="lang-when">Swift = iOS/Mac apps. Kotlin = Android apps. If you want a polished, fast mobile app that lives on someone's phone, you'll eventually hit these. Less needed if you build with React Native (JS-based).</div>
+        <div class="lang-badge badge-mobile">Mobile</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>For vibe coding:</strong> You don't need to master any of these. You need to know <em>which one to ask the AI to use</em>, and be able to read the output well enough to spot obvious problems. Python for scripts/AI tasks. JavaScript/TypeScript for web/apps. SQL for data. That's 90% of what you'll encounter.
+    </div>
+
+    <div class="section-footer">
+      <div class="section-counter">Chapter 3 of 5</div>
+      <button class="next-btn" onclick="showSection(3)">Next: How AI understands code →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: AI & Code -->
+  <div class="section" id="s3">
+    <div class="chapter-header">
+      <div class="chapter-num">04</div>
+      <div>
+        <div class="chapter-title">How AI Understands Code</div>
+        <div class="chapter-desc">AI models like Claude weren't programmed to code — they learned from reading billions of lines of code. Here's what that means in practice.</div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-step-icon">📚</div>
+        <div class="flow-step-label">Training</div>
+        <div class="flow-step-text">AI reads billions of lines of code from GitHub, docs, Stack Overflow</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-icon">🧠</div>
+        <div class="flow-step-label">Pattern Learning</div>
+        <div class="flow-step-text">Learns: "when someone asks for X, code that solves X looks like this"</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-icon">💬</div>
+        <div class="flow-step-label">Your Prompt</div>
+        <div class="flow-step-text">You describe what you want in plain English</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-icon">⚡</div>
+        <div class="flow-step-label">Generation</div>
+        <div class="flow-step-text">AI predicts the most likely correct code token by token</div>
+      </div>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-icon">✅</div>
+        <div class="card-title">What AI is great at</div>
+        <div class="card-body">Boilerplate, CRUD apps, common patterns, converting between languages, explaining errors, writing tests, scaffolding projects, translating requirements into code. Well-defined, well-documented tasks.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚠️</div>
+        <div class="card-title">Where AI struggles</div>
+        <div class="card-body">Novel architectural decisions, highly specific business logic it can't infer, debugging deep system issues, keeping consistent context across very large codebases, and catching its own hallucinated APIs.</div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">The key thing to know</div>
+        <div class="card-body">AI doesn't "understand" code the way a human does. It predicts what code <em>should look like</em> based on your description. This means: <strong>the better your description, the better the code</strong>. Vague prompt = vague code. Specific context = code that actually works. The AI is a very capable translator — but you're still the architect.</div>
+      </div>
+    </div>
+
+    <div class="section-footer">
+      <div class="section-counter">Chapter 4 of 5</div>
+      <button class="next-btn" onclick="showSection(4)">Next: Vibe coding in practice →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 5: Vibe Coding -->
+  <div class="section" id="s4">
+    <div class="chapter-header">
+      <div class="chapter-num">05</div>
+      <div>
+        <div class="chapter-title">Vibe Coding in Practice</div>
+        <div class="chapter-desc">How to build real things with AI without being a developer — and how to avoid the traps that catch most beginners.</div>
+      </div>
+    </div>
+
+    <div class="tip-list">
+      <div class="tip">
+        <div class="tip-title">🎯 Start with the goal, not the technology</div>
+        <div class="tip-body">Don't ask "write me a Python script." Ask "I want to automatically send a message to my email every morning with today's crypto prices — what's the simplest way to build this?" Let the AI recommend the stack. You describe outcomes.</div>
+      </div>
+
+      <div class="tip">
+        <div class="tip-title">📋 Give context every time</div>
+        <div class="tip-body">Tell the AI: what you're building, who it's for, what already exists, and what the current problem is. Example: <code>"I'm building a referral tracker for a co-living space. It's a web app. I have no backend yet. I just need a form that saves leads to a spreadsheet."</code> Context = better code.</div>
+      </div>
+
+      <div class="tip purple">
+        <div class="tip-title">🔁 Iterate, don't rewrite</div>
+        <div class="tip-body">When code doesn't work: paste the error message back to the AI. Say exactly what happened vs. what you expected. Don't throw everything away. Debugging with AI is a conversation — treat it like one. <code>"I ran this and got: [error]. I expected it to [X]. What's wrong?"</code></div>
+      </div>
+
+      <div class="tip warn">
+        <div class="tip-title">⚠️ AI hallucinates — verify what matters</div>
+        <div class="tip-body">AI can confidently generate code that uses libraries that don't exist, or APIs that changed. If something doesn't install or run, don't assume you did something wrong — search the library name + version to confirm it's real. Always test AI code before trusting it.</div>
+      </div>
+
+      <div class="tip">
+        <div class="tip-title">🏗️ Learn the shapes, not the syntax</div>
+        <div class="tip-body">You don't need to memorize syntax. You need to understand <em>concepts</em>: what a function is, what a variable is, what an API call does, what a loop is. Once you have the mental model, you can read AI code well enough to catch errors and guide it.</div>
+      </div>
+
+      <div class="tip purple">
+        <div class="tip-title">🧰 Tools that work well for vibe coding</div>
+        <div class="tip-body"><strong>Claude / ChatGPT</strong> — code generation & explanation. <strong>Cursor / Windsurf</strong> — AI-native code editors (write inside a real editor). <strong>Replit</strong> — run code in the browser, no setup. <strong>v0 by Vercel</strong> — generate UI components from descriptions. <strong>n8n / Make.com</strong> — no-code automation with AI help.</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;color:var(--accent1);text-transform:uppercase;letter-spacing:3px;margin-bottom:16px">Example prompts that actually work</div>
+      <div class="prompt-ex">
+        <div class="prompt-label">Building an app</div>
+        <div class="prompt-text">"I want to build a simple web page where people can submit their name and email to join a waitlist. Save the data to a Google Sheet. No login needed. Use the simplest possible stack. Give me step-by-step setup instructions."</div>
+      </div>
+      <div class="prompt-ex">
+        <div class="prompt-label">Debugging</div>
+        <div class="prompt-text">"This Python script is supposed to pull Bitcoin price from an API and print it. I get this error: [paste error]. I'm on Python 3.11 and using the requests library. What's wrong and how do I fix it?"</div>
+      </div>
+      <div class="prompt-ex">
+        <div class="prompt-label">Learning while building</div>
+        <div class="prompt-text">"You just wrote this code for me. Can you explain what each section does in plain English? I want to understand it well enough to modify it myself."</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The vibe coder's mindset:</strong> You are the product manager and the architect. The AI is your developer. Your job is to be clear about what you want, catch when it goes off track, and ask good follow-up questions. You don't need to know how to write the code — you need to know how to <em>direct</em> the code.
+    </div>
+
+    <div class="section-footer">
+      <div class="section-counter">Chapter 5 of 5 — You made it.</div>
+      <button class="next-btn" onclick="showSection(0)">↩ Start over</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Bit visualizer
+  const values = [128, 64, 32, 16, 8, 4, 2, 1];
+  const bitRow = document.getElementById('bitRow');
+  const bits = [];
+
+  values.forEach((v, i) => {
+    const b = document.createElement('div');
+    b.className = 'bit off';
+    b.textContent = '0';
+    b.onclick = () => {
+      bits[i] = bits[i] ? 0 : 1;
+      b.textContent = bits[i];
+      b.className = bits[i] ? 'bit on' : 'bit off';
+      updateBit();
+    };
+    bits.push(0);
+    bitRow.appendChild(b);
+  });
+
+  function updateBit() {
+    const val = bits.reduce((acc, b, i) => acc + b * values[i], 0);
+    document.getElementById('bitVal').textContent = val;
+    const char = val > 31 && val < 127 ? String.fromCharCode(val) : (val === 0 ? 'NUL' : val > 127 ? '…' : '⊘');
+    document.getElementById('bitChar').textContent = char;
+  }
+
+  // Section nav
+  const sections = document.querySelectorAll('.section');
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const progressBar = document.getElementById('progressBar');
+
+  function showSection(idx) {
+    sections.forEach(s => s.classList.remove('active'));
+    navBtns.forEach(b => b.classList.remove('active'));
+    sections[idx].classList.add('active');
+    navBtns[idx].classList.add('active');
+    progressBar.style.width = ((idx + 1) / sections.length * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Layer toggle
+  function toggleLayer(el) {
+    el.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
